@@ -1,0 +1,13 @@
+# Node
+mlb-predictor-pro/node_modules/
+mlb-predictor-pro/client/node_modules/
+mlb-predictor-pro/server/node_modules/
+mlb-predictor-pro/client/build/
+
+# Claude internal
+.claude/
+
+# System
+.DS_Store
+Thumbs.db
+*.log

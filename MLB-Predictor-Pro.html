@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚾ MLB Predictor Pro</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root{--bg0:#070b14;--bg1:#0f1629;--bg2:#182038;--bg3:#1e2a4a;--bdr:#253262;--bdra:#3b7dff;--t1:#eef2ff;--t2:#8b9cc7;--t3:#5a6a96;--acc:#3b7dff;--accg:rgba(59,125,255,0.12);--grn:#22c55e;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Space Grotesk',sans-serif;background:var(--bg0);color:var(--t1);min-height:100vh;}
+    .app{min-height:100vh;}
+    .hero{background:linear-gradient(140deg,#0f1f3d 0%,#070b14 40%,#130f25 100%);padding:36px 20px 28px;text-align:center;border-bottom:1px solid var(--bdr);position:relative;}
+    .hero::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(59,125,255,0.07),transparent 70%);pointer-events:none;}
+    .hero h1{font-size:26px;font-weight:700;letter-spacing:-0.5px;position:relative;}
+    .hero h1 span{color:var(--acc);}
+    .hero p{font-size:13px;color:var(--t2);position:relative;margin-top:4px;}
+    .hero .badge{display:inline-block;margin-top:10px;font-size:11px;color:var(--grn);background:rgba(34,197,94,0.1);padding:4px 12px;border-radius:20px;border:1px solid rgba(34,197,94,0.25);}
+    .main{max-width:920px;margin:0 auto;padding:20px 14px 60px;}
+    .sec{margin-bottom:20px;}
+    .sec-t{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--t3);margin-bottom:10px;padding-left:2px;}
+    .card{background:var(--bg2);border:1px solid var(--bdr);border-radius:14px;padding:16px;margin-bottom:10px;}
+    .card-head{font-size:14px;font-weight:700;margin-bottom:12px;}
+    .roster-count{font-weight:400;color:var(--t3);font-size:12px;}
+    .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    @media(max-width:640px){.grid3,.grid2{grid-template-columns:1fr;}.gauge-row{flex-direction:column;align-items:center;}}
+    .fg{display:flex;flex-direction:column;gap:4px;}
+    .fl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--t3);}
+    .sel{background:var(--bg1);border:1px solid var(--bdr);border-radius:8px;padding:10px 12px;color:var(--t1);font-family:inherit;font-size:13px;outline:none;transition:border .2s;width:100%;appearance:auto;}
+    .sel:focus{border-color:var(--acc);}
+    .sel:disabled{opacity:0.35;cursor:not-allowed;}
+    .hint{font-size:11px;color:var(--acc);margin-top:4px;}
+    .mod-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+    .mod-btn{background:var(--bg2);border:2px solid var(--bdr);border-radius:12px;padding:14px 8px;cursor:pointer;text-align:center;color:var(--t1);transition:all .2s;font-family:inherit;}
+    .mod-btn:hover{background:var(--bg3);border-color:var(--t3);}
+    .mod-btn.on{border-color:var(--acc);background:var(--accg);box-shadow:0 0 24px rgba(59,125,255,0.08);}
+    .mod-ico{display:block;font-size:24px;margin-bottom:4px;}
+    .mod-name{display:block;font-size:14px;font-weight:700;}
+    .mod-desc{display:block;font-size:10px;color:var(--t3);margin-top:2px;}
+    .probable-badge{background:rgba(59,125,255,0.12);border:1px solid rgba(59,125,255,0.3);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--acc);margin-bottom:12px;}
+    .probable-badge strong{color:var(--t1);}
+    .roster-sections{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    @media(max-width:640px){.roster-sections{grid-template-columns:1fr;}}
+    .roster-section{background:var(--bg1);border-radius:10px;padding:10px;border:1px solid var(--bdr);}
+    .roster-section-head{font-size:12px;font-weight:700;color:var(--t2);margin-bottom:8px;display:flex;align-items:center;gap:6px;padding-bottom:6px;border-bottom:1px solid var(--bdr);}
+    .roster-list{max-height:300px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--bdr) transparent;}
+    .roster-item{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:6px;font-size:12px;transition:background .15s;}
+    .roster-item:hover{background:var(--bg2);}
+    .roster-item.probable{background:rgba(59,125,255,0.1);border:1px solid rgba(59,125,255,0.25);}
+    .roster-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t3);min-width:28px;}
+    .roster-name{flex:1;font-weight:500;color:var(--t1);}
+    .roster-pos{font-size:10px;font-weight:700;color:var(--t3);background:var(--bg2);padding:2px 6px;border-radius:4px;}
+    .roster-tag{font-size:9px;font-weight:700;color:var(--acc);background:var(--accg);padding:2px 6px;border-radius:4px;letter-spacing:0.5px;}
+    .toggle-row{display:flex;gap:6px;margin-bottom:10px;}
+    .tbtn{flex:1;padding:8px;border-radius:8px;border:1px solid var(--bdr);background:var(--bg1);color:var(--t2);cursor:pointer;font-size:12px;font-weight:600;font-family:inherit;transition:all .2s;}
+    .tbtn.on{background:var(--accg);border-color:var(--acc);color:var(--acc);}
+    .btns{display:flex;gap:8px;flex-wrap:wrap;}
+    .btn1{flex:1;min-width:150px;padding:13px 20px;background:linear-gradient(135deg,#3b7dff,#2558d9);color:#fff;border:none;border-radius:10px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;}
+    .btn1:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(59,125,255,0.25);}
+    .btn1:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+    .btn2{padding:13px 16px;background:var(--bg2);color:var(--t2);border:1px solid var(--bdr);border-radius:10px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;}
+    .btn2:hover{background:var(--bg3);}
+    .btn3{padding:13px 16px;background:rgba(239,68,68,0.08);color:#ef4444;border:1px solid rgba(239,68,68,0.25);border-radius:10px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;}
+    .result-card{background:var(--bg2);border:1px solid var(--bdr);border-radius:16px;padding:22px;}
+    .fadeIn{animation:fi .4s ease;}
+    @keyframes fi{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+    .rh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+    .rh h3{font-size:17px;}
+    .rd{font-size:12px;color:var(--t3);background:var(--bg1);padding:3px 8px;border-radius:5px;}
+    .rp{font-size:20px;font-weight:700;color:var(--acc);margin-bottom:2px;}
+    .rsub{font-size:12px;color:var(--t2);margin-bottom:16px;}
+    .matchup-row{display:flex;align-items:center;justify-content:center;gap:14px;margin:16px 0;}
+    .tn{font-size:15px;font-weight:700;}
+    .vs{background:var(--acc);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;}
+    .gauge-row{display:flex;align-items:flex-start;justify-content:center;gap:24px;margin:16px 0;}
+    .stats-col{display:flex;flex-direction:column;gap:6px;min-width:180px;}
+    .sr{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:5px 0;border-bottom:1px solid var(--bdr);}
+    .sr span:first-child{color:var(--t2);}
+    .sr span:last-child{font-weight:600;}
+    .factors{margin:16px 0 12px;}
+    .factor{padding:7px 10px;background:var(--bg1);border-radius:7px;font-size:12px;margin-bottom:5px;border-left:3px solid var(--acc);}
+    .source-badge{margin:8px 0;padding:6px 10px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);border-radius:7px;font-size:11px;color:var(--grn);}
+    .json-box{margin-top:16px;background:var(--bg1);border-radius:10px;padding:14px;border:1px solid var(--bdr);}
+    .json-head{font-size:12px;color:var(--t3);margin-bottom:8px;font-weight:700;}
+    .json-box pre{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t2);white-space:pre-wrap;line-height:1.6;}
+    .warn{margin-top:14px;padding:10px 14px;background:rgba(234,179,8,0.07);border:1px solid rgba(234,179,8,0.18);border-radius:8px;font-size:11px;color:#fbbf24;line-height:1.5;}
+    .err{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);border-radius:10px;padding:10px 14px;color:#fca5a5;font-size:13px;}
+    .info{background:var(--bg2);border:1px solid var(--bdr);border-radius:12px;padding:14px;font-size:12px;color:var(--t2);line-height:1.6;}
+    .info strong{color:var(--t1);}
+    /* ── GAME ANALYSIS ── */
+    .ga-wrap{display:flex;flex-direction:column;gap:16px;}
+    .ga-card{background:var(--bg2);border:1px solid var(--bdr);border-radius:14px;padding:18px;}
+    .ga-title{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--t3);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+    .ga-title span{font-size:16px;}
+    .winner-row{display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap;}
+    .winner-team{text-align:center;flex:1;min-width:140px;}
+    .winner-name{font-size:14px;font-weight:700;margin-bottom:8px;}
+    .winner-bar-wrap{background:var(--bg1);border-radius:99px;height:10px;overflow:hidden;margin-bottom:6px;}
+    .winner-bar{height:10px;border-radius:99px;transition:width 1s ease;}
+    .winner-pct{font-size:22px;font-weight:700;}
+    .winner-divider{font-size:12px;color:var(--t3);font-weight:700;padding:0 8px;}
+    .winner-verdict{text-align:center;margin-top:14px;padding:10px 16px;background:var(--accg);border:1px solid var(--bdra);border-radius:10px;font-size:13px;font-weight:600;color:var(--t1);}
+    .hr-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    @media(max-width:500px){.hr-grid{grid-template-columns:1fr;}}
+    .hr-team-title{font-size:11px;font-weight:700;color:var(--t3);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.8px;}
+    .player-row{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bg1);border-radius:8px;margin-bottom:6px;border:1px solid var(--bdr);transition:border-color .2s;}
+    .player-row:hover{border-color:var(--acc);}
+    .player-rank{font-size:11px;font-weight:700;color:var(--t3);min-width:20px;}
+    .player-name{flex:1;font-size:13px;font-weight:600;}
+    .player-pos{font-size:10px;color:var(--t3);background:var(--bg2);padding:2px 6px;border-radius:4px;}
+    .player-pct{font-size:15px;font-weight:700;min-width:48px;text-align:right;}
+    .player-bar{height:3px;border-radius:99px;margin-top:3px;width:100%;}
+    .pct-green{color:#22c55e;}.pct-yellow{color:#eab308;}.pct-orange{color:#f97316;}.pct-red{color:#ef4444;}
+    .progress-wrap{text-align:center;padding:20px 0;}
+    .progress-bar-bg{background:var(--bg1);border-radius:99px;height:8px;overflow:hidden;margin:10px 0;}
+    .progress-bar-fill{height:8px;background:linear-gradient(90deg,#3b7dff,#22c55e);border-radius:99px;transition:width .3s ease;}
+    .btn-analyze{width:100%;padding:15px;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;border:none;border-radius:12px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;margin-top:8px;}
+    .btn-analyze:hover{transform:translateY(-1px);box-shadow:0 4px 24px rgba(124,58,237,0.3);}
+    .btn-analyze:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+    .ga-note{font-size:11px;color:var(--t3);text-align:center;margin-top:8px;}
+    .spinner-wrap{display:flex;align-items:center;gap:10px;padding:12px 0;color:var(--t2);font-size:13px;}
+    .spin-dot{width:16px;height:16px;border:2px solid var(--bdr);border-top-color:var(--acc);border-radius:50%;animation:sp .6s linear infinite;}
+    @keyframes sp{to{transform:rotate(360deg);}}
+    .roster-toggle{margin-bottom:8px;}
+    .roster-toggle button{background:none;border:1px solid var(--bdr);color:var(--acc);font-size:12px;cursor:pointer;font-family:inherit;font-weight:600;padding:8px 16px;border-radius:8px;transition:all .2s;}
+    .roster-toggle button:hover{background:var(--accg);}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useCallback } = React;
+
+// ============================================================
+// CONFIG
+// ============================================================
+const MLB_API = "https://statsapi.mlb.com/api/v1";
+const CURRENT_YEAR = new Date().getFullYear();
+const PREV_YEAR = CURRENT_YEAR - 1;
+const MIN_SEASON_GAMES = 20; // threshold to trust current season stats
+
+// ============================================================
+// TEAMS DATA
+// ============================================================
+const MLB_TEAMS = {
+  "Liga Americana": {
+    "Este": [
+      { id: 147, name: "New York Yankees", abbr: "NYY" },
+      { id: 139, name: "Tampa Bay Rays", abbr: "TB" },
+      { id: 141, name: "Toronto Blue Jays", abbr: "TOR" },
+      { id: 110, name: "Baltimore Orioles", abbr: "BAL" },
+      { id: 111, name: "Boston Red Sox", abbr: "BOS" },
+    ],
+    "Central": [
+      { id: 114, name: "Cleveland Guardians", abbr: "CLE" },
+      { id: 142, name: "Minnesota Twins", abbr: "MIN" },
+      { id: 118, name: "Kansas City Royals", abbr: "KC" },
+      { id: 116, name: "Detroit Tigers", abbr: "DET" },
+      { id: 145, name: "Chicago White Sox", abbr: "CWS" },
+    ],
+    "Oeste": [
+      { id: 117, name: "Houston Astros", abbr: "HOU" },
+      { id: 133, name: "Oakland Athletics", abbr: "OAK" },
+      { id: 136, name: "Seattle Mariners", abbr: "SEA" },
+      { id: 108, name: "Los Angeles Angels", abbr: "LAA" },
+      { id: 140, name: "Texas Rangers", abbr: "TEX" },
+    ],
+  },
+  "Liga Nacional": {
+    "Este": [
+      { id: 121, name: "New York Mets", abbr: "NYM" },
+      { id: 143, name: "Philadelphia Phillies", abbr: "PHI" },
+      { id: 144, name: "Atlanta Braves", abbr: "ATL" },
+      { id: 146, name: "Miami Marlins", abbr: "MIA" },
+      { id: 120, name: "Washington Nationals", abbr: "WSH" },
+    ],
+    "Central": [
+      { id: 158, name: "Milwaukee Brewers", abbr: "MIL" },
+      { id: 112, name: "Chicago Cubs", abbr: "CHC" },
+      { id: 113, name: "Cincinnati Reds", abbr: "CIN" },
+      { id: 134, name: "Pittsburgh Pirates", abbr: "PIT" },
+      { id: 138, name: "St. Louis Cardinals", abbr: "STL" },
+    ],
+    "Oeste": [
+      { id: 119, name: "Los Angeles Dodgers", abbr: "LAD" },
+      { id: 135, name: "San Diego Padres", abbr: "SD" },
+      { id: 109, name: "Arizona Diamondbacks", abbr: "ARI" },
+      { id: 137, name: "San Francisco Giants", abbr: "SF" },
+      { id: 115, name: "Colorado Rockies", abbr: "COL" },
+    ],
+  },
+};
+
+const ALL_TEAMS = Object.values(MLB_TEAMS).flatMap(l => Object.values(l).flatMap(d => d));
+function getTeamById(id) { return ALL_TEAMS.find(t => t.id === id); }
+
+// ============================================================
+// API — CORS proxy chain
+// ============================================================
+const CORS_PROXIES = [
+  (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`,
+  (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+  (url) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
+];
+
+async function fetchMLB(endpoint) {
+  const fullUrl = `${MLB_API}${endpoint}`;
+  // Try direct first
+  try {
+    const res = await fetch(fullUrl);
+    if (res.ok) { const d = await res.json(); if (d) return d; }
+  } catch (e) {}
+  // Try CORS proxies
+  for (const proxy of CORS_PROXIES) {
+    try {
+      const res = await fetch(proxy(fullUrl));
+      if (res.ok) {
+        const text = await res.text();
+        if (text && (text.startsWith('{') || text.startsWith('['))) return JSON.parse(text);
+      }
+    } catch (e) { continue; }
+  }
+  return null;
+}
+
+async function fetchFullRoster(teamId) {
+  // Fetch ALL roster types in parallel and merge — ensures NO player is missing
+  const season = CURRENT_YEAR;
+  const prevSeason = PREV_YEAR;
+
+  const [active, fullSeason, man40, prevActive, prevFull] = await Promise.all([
+    fetchMLB(`/teams/${teamId}/roster?rosterType=active&season=${season}`),
+    fetchMLB(`/teams/${teamId}/roster?rosterType=fullSeason&season=${season}`),
+    fetchMLB(`/teams/${teamId}/roster?rosterType=40Man&season=${season}`),
+    fetchMLB(`/teams/${teamId}/roster?rosterType=active&season=${prevSeason}`),
+    fetchMLB(`/teams/${teamId}/roster?rosterType=fullSeason&season=${prevSeason}`),
+  ]);
+
+  // Merge all results, deduplicate by player ID
+  const seen = new Set();
+  const merged = [];
+
+  // Priority order: active first (so active players appear first), then expand
+  for (const source of [active, fullSeason, man40, prevActive, prevFull]) {
+    for (const player of (source?.roster || [])) {
+      if (!seen.has(player.person.id)) {
+        seen.add(player.person.id);
+        merged.push(player);
+      }
+    }
+  }
+
+  // Must have at least some players
+  if (merged.length > 0) {
+    return { roster: merged };
+  }
+
+  // Last resort: no season param
+  return fetchMLB(`/teams/${teamId}/roster`);
+}
+
+async function fetchScheduleForTeams(date, homeId, awayId) {
+  const d = await fetchMLB(`/schedule?sportId=1&date=${date}&hydrate=probablePitcher`);
+  if (!d?.dates?.length) return null;
+  const games = d.dates[0]?.games || [];
+  return games.find(g => {
+    const h = g.teams?.home?.team?.id, a = g.teams?.away?.team?.id;
+    return (h === homeId && a === awayId) || (h === awayId && a === homeId);
+  });
+}
+
+/**
+ * Fetch enriched player stats — prefers 2025 full season when 2026 < MIN_SEASON_GAMES
+ * Same data source as mlb.com/stats
+ */
+async function fetchPlayerStats(playerId) {
+  // Fetch both seasons in parallel
+  const [cur, prev] = await Promise.all([
+    fetchMLB(`/people/${playerId}?hydrate=stats(group=[hitting,pitching],type=[season,career],season=${CURRENT_YEAR})`),
+    fetchMLB(`/people/${playerId}?hydrate=stats(group=[hitting,pitching],type=[season,career],season=${PREV_YEAR})`),
+  ]);
+
+  if (!cur && !prev) return null;
+
+  function extract(data, group, type) {
+    return data?.people?.[0]?.stats?.find(s =>
+      s.group?.displayName === group && s.type?.displayName === type
+    )?.splits?.[0]?.stat || null;
+  }
+
+  const curHit = extract(cur, 'hitting', 'season');
+  const prevHit = extract(prev, 'hitting', 'season');
+  const careerHit = extract(cur, 'hitting', 'career') || extract(prev, 'hitting', 'career');
+  const curPitch = extract(cur, 'pitching', 'season');
+  const prevPitch = extract(prev, 'pitching', 'season');
+  const careerPitch = extract(cur, 'pitching', 'career') || extract(prev, 'pitching', 'career');
+
+  function pickBest(curr, prev) {
+    const cg = parseInt(curr?.gamesPlayed || curr?.gamesStarted || 0);
+    const pg = parseInt(prev?.gamesPlayed || prev?.gamesStarted || 0);
+    if (cg >= MIN_SEASON_GAMES) return { stats: curr, source: `${CURRENT_YEAR} (${cg} juegos)` };
+    if (pg >= MIN_SEASON_GAMES) return { stats: prev, source: `${PREV_YEAR} (${pg} juegos)` };
+    return cg >= pg
+      ? { stats: curr, source: `${CURRENT_YEAR} — muestra limitada (${cg} juegos)` }
+      : { stats: prev, source: `${PREV_YEAR} — muestra limitada (${pg} juegos)` };
+  }
+
+  const base = cur || prev;
+  base._enriched = {
+    hitting: pickBest(curHit, prevHit),
+    pitching: pickBest(curPitch, prevPitch),
+    career: { hitting: careerHit, pitching: careerPitch },
+  };
+  return base;
+}
+
+async function fetchTeamStats(teamId) {
+  for (const season of [CURRENT_YEAR, PREV_YEAR]) {
+    const d = await fetchMLB(`/teams/${teamId}/stats?stats=season&group=hitting&season=${season}`);
+    if (d?.stats?.[0]?.splits?.length) return d;
+  }
+  return null;
+}
+
+// ============================================================
+// FULL GAME ANALYSIS — fetches stats for all batters in both teams
+// ============================================================
+async function analyzeFullGame({ hRoster, aRoster, hTeamId, aTeamId, hPitcherId, aPitcherId, onProgress }) {
+  const batters = {
+    home: hRoster.filter(p => !p.isPitcher),
+    away: aRoster.filter(p => !p.isPitcher),
+  };
+  const allBatters = [
+    ...batters.home.map(p => ({ ...p, side: 'home' })),
+    ...batters.away.map(p => ({ ...p, side: 'away' })),
+  ];
+
+  // Fetch pitcher stats
+  const [hPitcherData, aPitcherData] = await Promise.all([
+    hPitcherId ? fetchPlayerStats(hPitcherId) : Promise.resolve(null),
+    aPitcherId ? fetchPlayerStats(aPitcherId) : Promise.resolve(null),
+  ]);
+  const hPitcherStats = hPitcherData?._enriched?.pitching?.stats || null;
+  const aPitcherStats = aPitcherData?._enriched?.pitching?.stats || null;
+
+  // Fetch team stats for win prediction
+  const [hTeamStats, aTeamStats] = await Promise.all([
+    fetchTeamStats(hTeamId),
+    fetchTeamStats(aTeamId),
+  ]);
+  const winResult = calculateWinProbability(
+    hTeamStats?.stats?.[0]?.splits?.[0]?.stat,
+    aTeamStats?.stats?.[0]?.splits?.[0]?.stat
+  );
+
+  // Fetch all batter stats in batches of 5 to avoid overload
+  const BATCH = 5;
+  const results = [];
+  for (let i = 0; i < allBatters.length; i += BATCH) {
+    const batch = allBatters.slice(i, i + BATCH);
+    const fetched = await Promise.all(batch.map(p => fetchPlayerStats(p.id)));
+    for (let j = 0; j < batch.length; j++) {
+      const batter = batch[j];
+      const data = fetched[j];
+      const bStats = data?._enriched?.hitting?.stats;
+      if (!bStats) continue;
+      const opponentPitcherStats = batter.side === 'home' ? aPitcherStats : hPitcherStats;
+      const hitResult = calculateHitProbability(bStats, opponentPitcherStats, { isHome: batter.side === 'home' });
+      const hrResult = calculateHRProbability(bStats, opponentPitcherStats);
+      results.push({
+        ...batter,
+        hitProb: hitResult.probability,
+        hrProb: hrResult.probability,
+        confidence: hitResult.confidence,
+        risk: hitResult.risk,
+        avg: bStats.avg,
+        ops: bStats.ops,
+        hr: bStats.homeRuns,
+        statsSource: data?._enriched?.hitting?.source,
+      });
+    }
+    if (onProgress) onProgress(Math.min(100, Math.round(((i + BATCH) / allBatters.length) * 100)));
+  }
+
+  return {
+    winResult,
+    homeResults: results.filter(r => r.side === 'home').sort((a, b) => b.hitProb - a.hitProb),
+    awayResults: results.filter(r => r.side === 'away').sort((a, b) => b.hitProb - a.hitProb),
+    topHR: [...results].sort((a, b) => b.hrProb - a.hrProb).slice(0, 6),
+  };
+}
+
+// ============================================================
+// PREDICTION ENGINE
+// ============================================================
+function calculateHitProbability(batterStats, pitcherStats, contextFactors = {}) {
+  if (!batterStats) return { probability: 0, confidence: 0, factors: ["Sin estadísticas de bateador"], risk: "N/A" };
+  const factors = [];
+  let base = 0.245, adj = 0, conf = 50;
+
+  const avg = parseFloat(batterStats.avg) || 0.245;
+  adj += (avg - 0.245) * 0.25;
+  if (avg > 0.280) factors.push(`Promedio alto: .${(avg * 1000).toFixed(0)}`);
+  if (avg < 0.220) factors.push(`Promedio bajo: .${(avg * 1000).toFixed(0)}`);
+
+  const obp = parseFloat(batterStats.obp) || 0.320;
+  adj += (obp - 0.320) * 0.15;
+  if (obp > 0.370) factors.push(`OBP élite: .${(obp * 1000).toFixed(0)}`);
+
+  const slg = parseFloat(batterStats.slg) || 0.400;
+  adj += (slg - 0.400) * 0.10;
+  if (slg > 0.500) factors.push(`Slugging potente: .${(slg * 1000).toFixed(0)}`);
+
+  const hits = parseInt(batterStats.hits) || 0;
+  const games = parseInt(batterStats.gamesPlayed) || 1;
+  const hpg = hits / games;
+  if (hpg > 1.2) { adj += 0.03; factors.push(`${hpg.toFixed(1)} hits/juego`); }
+
+  const ops = parseFloat(batterStats.ops) || 0.720;
+  if (ops > 0.850) { adj += 0.02; conf += 5; factors.push(`OPS élite: ${ops.toFixed(3)}`); }
+
+  const so = parseInt(batterStats.strikeOuts) || 0;
+  const ab = parseInt(batterStats.atBats) || 1;
+  const kRate = so / ab;
+  if (kRate > 0.28) { adj -= 0.025; factors.push(`K% alto: ${(kRate * 100).toFixed(1)}%`); }
+  if (kRate < 0.15) { adj += 0.02; factors.push(`Excelente contacto K%: ${(kRate * 100).toFixed(1)}%`); }
+
+  if (pitcherStats) {
+    const era = parseFloat(pitcherStats.era) || 4.00;
+    adj += (era - 4.00) * 0.005;
+    if (era > 4.50) factors.push(`ERA alta del lanzador: ${era.toFixed(2)}`);
+    if (era < 3.00) factors.push(`Lanzador dominante ERA: ${era.toFixed(2)}`);
+    const whip = parseFloat(pitcherStats.whip) || 1.30;
+    if (whip > 1.40) { adj += 0.015; factors.push(`WHIP alto: ${whip.toFixed(2)}`); }
+    if (whip < 1.00) { adj -= 0.02; factors.push(`WHIP bajo: ${whip.toFixed(2)}`); }
+    const kPer9 = parseFloat(pitcherStats.strikeoutsPer9Inn) || 8.0;
+    if (kPer9 > 10) { adj -= 0.02; factors.push(`Alto K/9: ${kPer9.toFixed(1)}`); }
+    const ip = parseFloat(pitcherStats.inningsPitched) || 0;
+    if (ip > 0) {
+      const hA = parseInt(pitcherStats.hits) || 0;
+      const hp9 = (hA / ip) * 9;
+      if (hp9 > 9) { adj += 0.015; factors.push(`Permite ${hp9.toFixed(1)} hits/9IP`); }
+    }
+  }
+
+  if (contextFactors.isHome) { adj += 0.012; factors.push("Ventaja de local (+1.2%)"); }
+
+  const probAB = Math.max(0.10, Math.min(0.85, base + adj));
+  const probability = 1 - Math.pow(1 - probAB, 4);
+
+  if (games > 100) conf += 15; else if (games > 50) conf += 8; else conf -= 10;
+  conf = Math.min(85, Math.max(25, conf));
+
+  let risk = "Medio";
+  if (probability > 0.80) risk = "Alto (Favorable)";
+  else if (probability > 0.70) risk = "Moderado-Alto";
+  else if (probability < 0.50) risk = "Bajo (Desfavorable)";
+
+  return {
+    probability, avgPerAB: probAB, confidence: conf, risk,
+    factors: factors.length ? factors : ["Datos dentro del promedio"],
+    stats: { avg, obp, slg, ops, kRate, hpg, games, pitcherEra: pitcherStats ? parseFloat(pitcherStats.era) : null }
+  };
+}
+
+function calculateWinProbability(homeStats, awayStats) {
+  if (!homeStats || !awayStats) return null;
+  const factors = [];
+  let homeProb = 0.54;
+  const hG = parseInt(homeStats.gamesPlayed) || 1;
+  const aG = parseInt(awayStats.gamesPlayed) || 1;
+  const hRPG = (parseFloat(homeStats.runs) || 0) / hG;
+  const aRPG = (parseFloat(awayStats.runs) || 0) / aG;
+  if (hRPG > aRPG) { homeProb += Math.min(0.08, (hRPG - aRPG) * 0.015); factors.push(`Local anota más: ${hRPG.toFixed(1)} vs ${aRPG.toFixed(1)} C/J`); }
+  else { homeProb -= Math.min(0.08, (aRPG - hRPG) * 0.015); factors.push(`Visitante anota más: ${aRPG.toFixed(1)} vs ${hRPG.toFixed(1)} C/J`); }
+  const hOPS = parseFloat(homeStats.ops) || 0.720;
+  const aOPS = parseFloat(awayStats.ops) || 0.720;
+  if (hOPS > aOPS) { homeProb += (hOPS - aOPS) * 0.1; factors.push(`OPS local: ${hOPS.toFixed(3)} vs ${aOPS.toFixed(3)}`); }
+  else { homeProb -= (aOPS - hOPS) * 0.1; factors.push(`OPS visitante: ${aOPS.toFixed(3)} vs ${hOPS.toFixed(3)}`); }
+  homeProb = Math.max(0.30, Math.min(0.75, homeProb));
+  return { homeWin: homeProb, awayWin: 1 - homeProb, factors };
+}
+
+function calculateHRProbability(batterStats, pitcherStats) {
+  if (!batterStats) return { probability: 0, factors: ["Sin estadísticas"] };
+  const factors = [];
+  const hr = parseInt(batterStats.homeRuns) || 0;
+  const ab = parseInt(batterStats.atBats) || 1;
+  let prob = (hr / ab) * 4;
+  if (pitcherStats) {
+    const era = parseFloat(pitcherStats.era) || 4.0;
+    if (era > 4.5) { prob *= 1.15; factors.push(`ERA alta del lanzador (${era.toFixed(2)})`); }
+    const ip = parseFloat(pitcherStats.inningsPitched) || 1;
+    const hrA = parseInt(pitcherStats.homeRuns) || 0;
+    if ((hrA / ip) * 9 > 1.3) { prob *= 1.10; factors.push(`Permite ${((hrA / ip) * 9).toFixed(1)} HR/9`); }
+  }
+  if (hr > 20) factors.push(`${hr} HR en la temporada`);
+  const slg = parseFloat(batterStats.slg) || 0.400;
+  if (slg > 0.500) factors.push(`Slugging de poder: .${(slg * 1000).toFixed(0)}`);
+  return { probability: Math.min(0.40, prob), factors: factors.length ? factors : ["Muestra limitada"] };
+}
+
+// ============================================================
+// COMPONENTS
+// ============================================================
+function Spinner({ text = "Cargando..." }) {
+  return <div className="spinner-wrap"><div className="spin-dot" /><span>{text}</span></div>;
+}
+
+function ModuleSelector({ active, onSelect }) {
+  const mods = [
+    { id: "hits", icon: "⚾", label: "Hits", desc: "Predicción de al menos 1 hit" },
+    { id: "wins", icon: "🏆", label: "Ganados", desc: "¿Quién gana el juego?" },
+    { id: "hr", icon: "💥", label: "Jonrones", desc: "Probabilidad de Home Run" },
+  ];
+  return (
+    <div className="mod-grid">
+      {mods.map(m => (
+        <button key={m.id} className={`mod-btn ${active === m.id ? "on" : ""}`} onClick={() => onSelect(m.id)}>
+          <span className="mod-ico">{m.icon}</span>
+          <span className="mod-name">{m.label}</span>
+          <span className="mod-desc">{m.desc}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function TeamSelector({ label, icon, league, division, teamId, onLeagueChange, onDivisionChange, onTeamChange }) {
+  const leagues = Object.keys(MLB_TEAMS);
+  const divisions = league ? Object.keys(MLB_TEAMS[league]) : [];
+  const teams = league && division ? MLB_TEAMS[league][division] : [];
+  return (
+    <div className="card">
+      <div className="card-head">{icon} {label}</div>
+      <div className="grid3">
+        <div className="fg">
+          <label className="fl">Liga</label>
+          <select value={league} onChange={e => onLeagueChange(e.target.value)} className="sel">
+            <option value="">Seleccionar</option>
+            {leagues.map(l => <option key={l} value={l}>{l}</option>)}
+          </select>
+        </div>
+        <div className="fg">
+          <label className="fl">División</label>
+          <select value={division} onChange={e => onDivisionChange(e.target.value)} className="sel" disabled={!league}>
+            <option value="">Seleccionar</option>
+            {divisions.map(d => <option key={d} value={d}>{d}</option>)}
+          </select>
+        </div>
+        <div className="fg">
+          <label className="fl">Equipo</label>
+          <select value={teamId || ""} onChange={e => onTeamChange(parseInt(e.target.value))} className="sel" disabled={!division}>
+            <option value="">Seleccionar</option>
+            {teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+          </select>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function RosterPanel({ roster, loading, teamAbbr, probablePitcher, side }) {
+  if (loading) return <div className="card"><Spinner text={`Cargando roster ${teamAbbr || ""}...`} /></div>;
+  if (!roster.length) return null;
+  const pitchers = roster.filter(p => p.isPitcher).sort((a, b) => a.name.localeCompare(b.name));
+  const posPlayers = roster.filter(p => !p.isPitcher).sort((a, b) => a.name.localeCompare(b.name));
+  const sideIcon = side === "home" ? "🏠" : "✈️";
+  return (
+    <div className="card roster-card">
+      <div className="card-head">{sideIcon} Roster {teamAbbr || ""} <span className="roster-count">({roster.length} jugadores)</span></div>
+      {probablePitcher && (
+        <div className="probable-badge">
+          🎯 Lanzador Probable del Día: <strong>{probablePitcher.fullName}</strong>
+        </div>
+      )}
+      <div className="roster-sections">
+        <div className="roster-section">
+          <div className="roster-section-head"><span>⚾</span> Lanzadores ({pitchers.length})</div>
+          <div className="roster-list">
+            {pitchers.map(p => (
+              <div key={p.id} className={`roster-item ${probablePitcher?.id === p.id ? "probable" : ""}`}>
+                <span className="roster-num">#{p.jerseyNumber || "-"}</span>
+                <span className="roster-name">{p.name}</span>
+                <span className="roster-pos">{p.position}</span>
+                {probablePitcher?.id === p.id && <span className="roster-tag">PROBABLE</span>}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="roster-section">
+          <div className="roster-section-head"><span>🏃</span> Jugadores de Campo ({posPlayers.length})</div>
+          <div className="roster-list">
+            {posPlayers.map(p => (
+              <div key={p.id} className="roster-item">
+                <span className="roster-num">#{p.jerseyNumber || "-"}</span>
+                <span className="roster-name">{p.name}</span>
+                <span className="roster-pos">{p.position}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PitcherSelect({ label, roster, selectedId, onChange, probablePitcherId, teamAbbr }) {
+  const pitchers = roster.filter(p => p.isPitcher).sort((a, b) => {
+    if (a.id === probablePitcherId) return -1;
+    if (b.id === probablePitcherId) return 1;
+    return a.name.localeCompare(b.name);
+  });
+  return (
+    <div className="fg">
+      <label className="fl">🎯 {label} {teamAbbr ? `(${teamAbbr})` : ""}</label>
+      <select value={selectedId || ""} onChange={e => onChange(parseInt(e.target.value))} className="sel">
+        <option value="">Seleccionar lanzador</option>
+        {pitchers.map(p => (
+          <option key={p.id} value={p.id}>
+            {p.id === probablePitcherId ? "⭐ " : ""}#{p.jerseyNumber || "?"} {p.name}
+            {p.id === probablePitcherId ? " — PROBABLE" : ""}
+          </option>
+        ))}
+      </select>
+      {probablePitcherId && !selectedId && <div className="hint">⭐ Lanzador probable del día marcado</div>}
+    </div>
+  );
+}
+
+function BatterSelect({ roster, selectedId, onChange }) {
+  const batters = roster.filter(p => !p.isPitcher).sort((a, b) => a.name.localeCompare(b.name));
+  return (
+    <div className="fg">
+      <label className="fl">🏃 Bateador a Analizar</label>
+      <select value={selectedId || ""} onChange={e => onChange(parseInt(e.target.value))} className="sel">
+        <option value="">Seleccionar bateador</option>
+        {batters.map(p => (
+          <option key={p.id} value={p.id}>#{p.jerseyNumber || "?"} {p.name} ({p.position})</option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+function Gauge({ value, label, size = 140 }) {
+  const pct = Math.round(value * 100);
+  const circ = 2 * Math.PI * 54;
+  const off = circ - (value * circ);
+  let color = "#ef4444";
+  if (pct >= 70) color = "#22c55e"; else if (pct >= 50) color = "#eab308"; else if (pct >= 35) color = "#f97316";
+  return (
+    <div style={{ textAlign: "center" }}>
+      <svg width={size} height={size} viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="54" fill="none" stroke="var(--bdr)" strokeWidth="8" />
+        <circle cx="60" cy="60" r="54" fill="none" stroke={color} strokeWidth="8"
+          strokeDasharray={circ} strokeDashoffset={off} strokeLinecap="round"
+          transform="rotate(-90 60 60)" style={{ transition: "stroke-dashoffset 1s ease" }} />
+        <text x="60" y="55" textAnchor="middle" fill="var(--t1)" fontSize="28" fontWeight="700">{pct}%</text>
+        <text x="60" y="75" textAnchor="middle" fill="var(--t2)" fontSize="10">{label}</text>
+      </svg>
+    </div>
+  );
+}
+
+function RiskBadge({ level }) {
+  const m = { "Alto (Favorable)": "#22c55e", "Moderado-Alto": "#eab308", "Medio": "#f97316", "Bajo (Desfavorable)": "#ef4444" };
+  const c = m[level] || "#f97316";
+  return <span style={{ display:"inline-block", padding:"3px 10px", borderRadius:20, background:c+"22", color:c, border:`1px solid ${c}44`, fontSize:11, fontWeight:700 }}>{level}</span>;
+}
+
+function ResultCard({ prediction, module, homeTeam, awayTeam, batter, pitcher, date, statsSource }) {
+  if (!prediction) return null;
+  if (module === "wins") {
+    return (
+      <div className="result-card fadeIn">
+        <div className="rh"><h3>🏆 Predicción de Juego</h3><span className="rd">{date}</span></div>
+        <div className="matchup-row">
+          <span className="tn">{homeTeam?.name}</span><span className="vs">VS</span><span className="tn">{awayTeam?.name}</span>
+        </div>
+        <div className="gauge-row">
+          <Gauge value={prediction.homeWin} label={homeTeam?.abbr || "LOCAL"} />
+          <Gauge value={prediction.awayWin} label={awayTeam?.abbr || "VISIT"} />
+        </div>
+        <div className="factors">{prediction.factors.map((f, i) => <div key={i} className="factor">{f}</div>)}</div>
+        <div className="warn">⚠️ Basado en estadísticas históricas. Clima, bullpen, BABIP y fatiga no incluidos.</div>
+      </div>
+    );
+  }
+  if (module === "hr") {
+    return (
+      <div className="result-card fadeIn">
+        <div className="rh"><h3>💥 Predicción de Jonrón</h3><span className="rd">{date}</span></div>
+        <div className="rp">{batter?.name}</div>
+        <div className="rsub">{homeTeam?.abbr} vs {awayTeam?.abbr} — vs {pitcher?.name || "—"}</div>
+        {statsSource && <div className="source-badge">📊 Estadísticas: {statsSource}</div>}
+        <div className="gauge-row"><Gauge value={prediction.probability} label="HR" size={160} /></div>
+        <div className="factors">{prediction.factors.map((f, i) => <div key={i} className="factor">{f}</div>)}</div>
+        <div className="warn">⚠️ HR ocurre ~3-4% por turno. 15-25% por juego es alto para bateadores de poder.</div>
+      </div>
+    );
+  }
+  return (
+    <div className="result-card fadeIn">
+      <div className="rh"><h3>⚾ Predicción de Hit</h3><span className="rd">{date}</span></div>
+      <div className="rp">{batter?.name}</div>
+      <div className="rsub">{homeTeam?.abbr} vs {awayTeam?.abbr} — vs {pitcher?.name || "—"}</div>
+      {statsSource && <div className="source-badge">📊 Estadísticas fuente: {statsSource}</div>}
+      <div className="gauge-row">
+        <Gauge value={prediction.probability} label="≥1 HIT" size={160} />
+        <div className="stats-col">
+          <div className="sr"><span>AVG/turno</span><span>.{(prediction.avgPerAB * 1000).toFixed(0)}</span></div>
+          <div className="sr"><span>Confianza</span><span>{prediction.confidence}%</span></div>
+          <div className="sr"><span>Riesgo</span><RiskBadge level={prediction.risk} /></div>
+          {prediction.stats?.pitcherEra && <div className="sr"><span>ERA Lanz.</span><span>{prediction.stats.pitcherEra.toFixed(2)}</span></div>}
+          <div className="sr"><span>K Rate</span><span>{(prediction.stats?.kRate * 100).toFixed(1)}%</span></div>
+          <div className="sr"><span>Juegos usados</span><span>{prediction.stats?.games}</span></div>
+        </div>
+      </div>
+      <div className="factors">{prediction.factors.map((f, i) => <div key={i} className="factor">{f}</div>)}</div>
+      <div className="json-box">
+        <div className="json-head">Output JSON</div>
+        <pre>{JSON.stringify({
+          jugador: batter?.name, id_jugador: String(batter?.id),
+          partido: `${homeTeam?.abbr} vs ${awayTeam?.abbr}`, fecha: date,
+          fuente_estadisticas: statsSource,
+          probabilidad_hit: `${Math.round(prediction.probability * 100)}%`,
+          confianza: `${prediction.confidence}%`, riesgo: prediction.risk,
+          factores_clave: prediction.factors,
+        }, null, 2)}</pre>
+      </div>
+      <div className="warn">⚠️ Basado en MLB Stats API (mlb.com/stats). BABIP, clima y fatiga no incluidos. Analistas profesionales no superan 75%.</div>
+    </div>
+  );
+}
+
+// ============================================================
+// ============================================================
+// GAME ANALYSIS COMPONENT
+// ============================================================
+function PctColor({ pct }) {
+  if (pct >= 75) return "pct-green";
+  if (pct >= 60) return "pct-yellow";
+  if (pct >= 45) return "pct-orange";
+  return "pct-red";
+}
+
+function PlayerHitRow({ rank, player, showHR = false }) {
+  const pct = Math.round((showHR ? player.hrProb : player.hitProb) * 100);
+  const cls = PctColor({ pct });
+  const barColor = pct >= 75 ? "#22c55e" : pct >= 60 ? "#eab308" : pct >= 45 ? "#f97316" : "#ef4444";
+  return (
+    <div className="player-row">
+      <span className="player-rank">#{rank}</span>
+      <div style={{ flex:1 }}>
+        <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+          <span className="player-name">{player.name}</span>
+          <span className="player-pos">{player.position}</span>
+          <span className={`player-pct ${cls}`}>{pct}%</span>
+        </div>
+        <div className="player-bar" style={{ background: barColor + "33" }}>
+          <div style={{ width:`${pct}%`, height:'100%', background: barColor, borderRadius:99, transition:'width 1s ease' }} />
+        </div>
+        {player.avg && <div style={{ fontSize:10, color:'var(--t3)', marginTop:2 }}>
+          AVG {player.avg} · OPS {player.ops || '—'} · {player.hr || 0} HR · {player.statsSource}
+        </div>}
+      </div>
+    </div>
+  );
+}
+
+function GameAnalysisResult({ data, homeTeam, awayTeam }) {
+  if (!data) return null;
+  const { winResult, homeResults, awayResults, topHR } = data;
+  const homeWinPct = winResult ? Math.round(winResult.homeWin * 100) : 50;
+  const awayWinPct = winResult ? Math.round(winResult.awayWin * 100) : 50;
+  const favored = homeWinPct >= awayWinPct ? homeTeam : awayTeam;
+  const favoredPct = Math.max(homeWinPct, awayWinPct);
+
+  const homeHR = topHR.filter(p => p.side === 'home');
+  const awayHR = topHR.filter(p => p.side === 'away');
+
+  return (
+    <div className="ga-wrap">
+
+      {/* GANADOR PROBABLE */}
+      <div className="ga-card">
+        <div className="ga-title"><span>🏆</span> Ganador Probable del Partido</div>
+        <div className="winner-row">
+          <div className="winner-team">
+            <div className="winner-name">🏠 {homeTeam?.name}</div>
+            <div className="winner-bar-wrap">
+              <div className="winner-bar" style={{ width:`${homeWinPct}%`, background: homeWinPct > awayWinPct ? "#22c55e" : "#ef4444" }} />
+            </div>
+            <div className={`winner-pct ${homeWinPct > awayWinPct ? "pct-green" : "pct-red"}`}>{homeWinPct}%</div>
+          </div>
+          <div className="winner-divider">VS</div>
+          <div className="winner-team">
+            <div className="winner-name">✈️ {awayTeam?.name}</div>
+            <div className="winner-bar-wrap">
+              <div className="winner-bar" style={{ width:`${awayWinPct}%`, background: awayWinPct > homeWinPct ? "#22c55e" : "#ef4444" }} />
+            </div>
+            <div className={`winner-pct ${awayWinPct > homeWinPct ? "pct-green" : "pct-red"}`}>{awayWinPct}%</div>
+          </div>
+        </div>
+        {winResult?.factors?.length > 0 && (
+          <div className="factors" style={{ marginTop:12 }}>
+            {winResult.factors.map((f, i) => <div key={i} className="factor">{f}</div>)}
+          </div>
+        )}
+        <div className="winner-verdict">
+          🎯 Favorito: <strong>{favored?.name}</strong> con <strong>{favoredPct}%</strong> de probabilidad de ganar
+        </div>
+      </div>
+
+      {/* TOP JONRONEROS */}
+      <div className="ga-card">
+        <div className="ga-title"><span>💥</span> Candidatos a Jonrón</div>
+        <div className="hr-grid">
+          <div>
+            <div className="hr-team-title">🏠 {homeTeam?.abbr} — Local</div>
+            {homeHR.length > 0 ? homeHR.slice(0,3).map((p, i) => <PlayerHitRow key={p.id} rank={i+1} player={p} showHR={true} />)
+              : <div style={{ color:'var(--t3)', fontSize:12 }}>Sin datos disponibles</div>}
+          </div>
+          <div>
+            <div className="hr-team-title">✈️ {awayTeam?.abbr} — Visitante</div>
+            {awayHR.length > 0 ? awayHR.slice(0,3).map((p, i) => <PlayerHitRow key={p.id} rank={i+1} player={p} showHR={true} />)
+              : <div style={{ color:'var(--t3)', fontSize:12 }}>Sin datos disponibles</div>}
+          </div>
+        </div>
+      </div>
+
+      {/* TOP BATEADORES LOCAL */}
+      <div className="ga-card">
+        <div className="ga-title"><span>⚾</span> Top Bateadores — 🏠 {homeTeam?.name}</div>
+        {homeResults.slice(0, 6).map((p, i) => <PlayerHitRow key={p.id} rank={i+1} player={p} />)}
+        {homeResults.length === 0 && <div style={{ color:'var(--t3)', fontSize:12 }}>Sin datos disponibles</div>}
+      </div>
+
+      {/* TOP BATEADORES VISITANTE */}
+      <div className="ga-card">
+        <div className="ga-title"><span>⚾</span> Top Bateadores — ✈️ {awayTeam?.name}</div>
+        {awayResults.slice(0, 6).map((p, i) => <PlayerHitRow key={p.id} rank={i+1} player={p} />)}
+        {awayResults.length === 0 && <div style={{ color:'var(--t3)', fontSize:12 }}>Sin datos disponibles</div>}
+      </div>
+
+      <div className="warn">⚠️ Estadísticas basadas en MLB Stats API (mlb.com/stats). Temporada {PREV_YEAR} usada como referencia principal cuando {CURRENT_YEAR} tiene menos de {MIN_SEASON_GAMES} juegos. BABIP, clima y condiciones del estadio no están incluidos.</div>
+    </div>
+  );
+}
+
+// ============================================================
+// MAIN APP
+// ============================================================
+function App() {
+  const [module, setModule] = useState("hits");
+  const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
+  const [showRosters, setShowRosters] = useState(false);
+
+  const [hLeague, setHLeague] = useState(""); const [hDiv, setHDiv] = useState(""); const [hTeamId, setHTeamId] = useState(null);
+  const [hRoster, setHRoster] = useState([]); const [hLoading, setHLoading] = useState(false); const [hProbPitcher, setHProbPitcher] = useState(null);
+
+  const [aLeague, setALeague] = useState(""); const [aDiv, setADiv] = useState(""); const [aTeamId, setATeamId] = useState(null);
+  const [aRoster, setARoster] = useState([]); const [aLoading, setALoading] = useState(false); const [aProbPitcher, setAProbPitcher] = useState(null);
+
+  const [hPitcherId, setHPitcherId] = useState(null);
+  const [aPitcherId, setAPitcherId] = useState(null);
+  const [batterId, setBatterId] = useState(null);
+  const [batterSide, setBatterSide] = useState("home");
+  const [prediction, setPrediction] = useState(null);
+  const [statsSource, setStatsSource] = useState(null);
+  const [gameAnalysis, setGameAnalysis] = useState(null);
+  const [gaLoading, setGaLoading] = useState(false);
+  const [gaProgress, setGaProgress] = useState(0);
+  const [gaError, setGaError] = useState(null);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [error, setError] = useState(null);
+  const [rosterError, setRosterError] = useState("");
+
+  function parseRoster(data) {
+    if (!data?.roster) return [];
+    return data.roster.map(r => {
+      const posType = r.position?.type || "";
+      const posAbbr = r.position?.abbreviation || "";
+      // Robust pitcher detection — covers SP, RP, CL, TWP acting as pitchers
+      const isPitcher =
+        posType === "Pitcher" ||
+        posAbbr === "P" ||
+        posAbbr === "SP" ||
+        posAbbr === "RP" ||
+        posAbbr === "CL";
+      return {
+        id: r.person.id,
+        name: r.person.fullName,
+        position: posAbbr || posType || "?",
+        positionType: posType,
+        jerseyNumber: r.jerseyNumber,
+        status: r.status?.description || "Active",
+        isPitcher,
+      };
+    });
+  }
+
+  useEffect(() => {
+    if (!hTeamId) { setHRoster([]); setHProbPitcher(null); setRosterError(""); return; }
+    setHLoading(true); setHPitcherId(null); setRosterError("");
+    fetchFullRoster(hTeamId).then(data => {
+      const parsed = parseRoster(data);
+      setHRoster(parsed); setHLoading(false);
+      if (!parsed.length) setRosterError("No se pudo cargar el roster del equipo local. Verifica tu conexión a internet.");
+    }).catch(() => { setHLoading(false); setRosterError("Error de conexión con MLB API"); });
+  }, [hTeamId]);
+
+  useEffect(() => {
+    if (!aTeamId) { setARoster([]); setAProbPitcher(null); setRosterError(""); return; }
+    setALoading(true); setAPitcherId(null); setRosterError("");
+    fetchFullRoster(aTeamId).then(data => {
+      const parsed = parseRoster(data);
+      setARoster(parsed); setALoading(false);
+      if (!parsed.length) setRosterError("No se pudo cargar el roster del equipo visitante.");
+    }).catch(() => { setALoading(false); setRosterError("Error de conexión con MLB API"); });
+  }, [aTeamId]);
+
+  useEffect(() => {
+    if (!hTeamId || !aTeamId || !date) return;
+    setHProbPitcher(null); setAProbPitcher(null);
+    fetchScheduleForTeams(date, hTeamId, aTeamId).then(game => {
+      if (game) {
+        const hp = game.teams?.home?.probablePitcher;
+        const ap = game.teams?.away?.probablePitcher;
+        if (hp) { setHProbPitcher(hp); setHPitcherId(hp.id); }
+        if (ap) { setAProbPitcher(ap); setAPitcherId(ap.id); }
+      }
+    });
+  }, [hTeamId, aTeamId, date]);
+
+  const homeTeam = hTeamId ? getTeamById(hTeamId) : null;
+  const awayTeam = aTeamId ? getTeamById(aTeamId) : null;
+  const bRoster = batterSide === "home" ? hRoster : aRoster;
+  const selectedBatter = bRoster.find(p => p.id === batterId);
+  const opponentPitcherId = batterSide === "home" ? aPitcherId : hPitcherId;
+  const opponentPitcher = (batterSide === "home" ? aRoster : hRoster).find(p => p.id === opponentPitcherId);
+
+  const handleClear = () => { setPrediction(null); setError(null); setStatsSource(null); };
+  const handleFullClear = () => {
+    handleClear();
+    setGameAnalysis(null); setGaError(null); setGaProgress(0);
+    setHLeague(""); setHDiv(""); setHTeamId(null); setHRoster([]); setHProbPitcher(null);
+    setALeague(""); setADiv(""); setATeamId(null); setARoster([]); setAProbPitcher(null);
+    setHPitcherId(null); setAPitcherId(null); setBatterId(null);
+  };
+
+  const handleFullGameAnalysis = async () => {
+    if (!hTeamId || !aTeamId) return;
+    setGaLoading(true); setGaError(null); setGameAnalysis(null); setGaProgress(0);
+    try {
+      const result = await analyzeFullGame({
+        hRoster, aRoster, hTeamId, aTeamId,
+        hPitcherId, aPitcherId,
+        onProgress: setGaProgress,
+      });
+      setGameAnalysis(result);
+    } catch (e) {
+      setGaError(e.message);
+    }
+    setGaLoading(false); setGaProgress(100);
+  };
+
+  const handleAnalyze = async () => {
+    setAnalyzing(true); setError(null); setPrediction(null); setStatsSource(null);
+    try {
+      if (module === "wins") {
+        if (!hTeamId || !aTeamId) throw new Error("Selecciona ambos equipos");
+        const [hs, as] = await Promise.all([fetchTeamStats(hTeamId), fetchTeamStats(aTeamId)]);
+        const hS = hs?.stats?.[0]?.splits?.[0]?.stat;
+        const aS = as?.stats?.[0]?.splits?.[0]?.stat;
+        if (!hS || !aS) throw new Error("No se obtuvieron estadísticas de equipo. Verifica tu conexión.");
+        setPrediction(calculateWinProbability(hS, aS));
+      } else {
+        if (!batterId) throw new Error("Selecciona un bateador");
+        const promises = [fetchPlayerStats(batterId)];
+        if (opponentPitcherId) promises.push(fetchPlayerStats(opponentPitcherId));
+        const [batterData, pitcherData] = await Promise.all(promises);
+
+        // Use enriched best-available stats (2025 full season if 2026 < 20 games)
+        const bStats = batterData?._enriched?.hitting?.stats;
+        const bSource = batterData?._enriched?.hitting?.source;
+        const pStats = pitcherData?._enriched?.pitching?.stats;
+        const pSource = pitcherData?._enriched?.pitching?.source;
+
+        if (!bStats) throw new Error("No se encontraron estadísticas del bateador. La temporada puede tener muy pocos juegos.");
+
+        setStatsSource(`Bateador: ${bSource || "N/A"}${pSource ? ` | Lanzador: ${pSource}` : ""}`);
+
+        if (module === "hits") setPrediction(calculateHitProbability(bStats, pStats, { isHome: batterSide === "home" }));
+        else setPrediction(calculateHRProbability(bStats, pStats));
+      }
+    } catch (e) { setError(e.message); }
+    setAnalyzing(false);
+  };
+
+  const canAnalyze = module === "wins"
+    ? hTeamId && aTeamId
+    : hTeamId && aTeamId && batterId;
+
+  return (
+    <div className="app">
+      <div className="hero">
+        <h1>⚾ MLB <span>Predictor</span> Pro</h1>
+        <p>Análisis predictivo con datos en tiempo real de MLB Stats API</p>
+        <div className="badge">✅ Stats enriquecidas con temporada {PREV_YEAR} completa (mlb.com/stats)</div>
+      </div>
+
+      <div className="main">
+        <div className="sec">
+          <div className="sec-t">Módulo de Análisis</div>
+          <ModuleSelector active={module} onSelect={m => { setModule(m); setPrediction(null); setError(null); }} />
+        </div>
+
+        <div className="sec">
+          <div className="sec-t">Fecha del Juego</div>
+          <div className="card">
+            <div className="fg">
+              <label className="fl">📅 Seleccionar Fecha</label>
+              <input type="date" value={date} onChange={e => setDate(e.target.value)} className="sel" />
+            </div>
+          </div>
+        </div>
+
+        <div className="sec">
+          <div className="sec-t">Enfrentamiento</div>
+          <TeamSelector label="Equipo Local" icon="🏠" league={hLeague} division={hDiv} teamId={hTeamId}
+            onLeagueChange={v => { setHLeague(v); setHDiv(""); setHTeamId(null); }}
+            onDivisionChange={v => { setHDiv(v); setHTeamId(null); }}
+            onTeamChange={setHTeamId} />
+          <TeamSelector label="Equipo Visitante" icon="✈️" league={aLeague} division={aDiv} teamId={aTeamId}
+            onLeagueChange={v => { setALeague(v); setADiv(""); setATeamId(null); }}
+            onDivisionChange={v => { setADiv(v); setATeamId(null); }}
+            onTeamChange={setATeamId} />
+        </div>
+
+        {(hLoading || aLoading) && (
+          <div className="sec">
+            <Spinner text={`Cargando roster desde MLB API (${CURRENT_YEAR})...`} />
+          </div>
+        )}
+        {rosterError && <div className="sec"><div className="err">❌ {rosterError}</div></div>}
+
+        {!hLoading && !aLoading && (hRoster.length > 0 || aRoster.length > 0) && (
+          <div className="sec">
+            <div style={{ display:"flex", gap:8, flexWrap:"wrap", marginBottom:8 }}>
+              {hRoster.length > 0 && (
+                <span style={{ fontSize:12, color:"var(--grn)", background:"rgba(34,197,94,0.1)", padding:"4px 10px", borderRadius:6, border:"1px solid rgba(34,197,94,0.2)" }}>
+                  ✅ {homeTeam?.abbr}: {hRoster.filter(p => p.isPitcher).length} lanzadores + {hRoster.filter(p => !p.isPitcher).length} campo ({hRoster.length} total)
+                </span>
+              )}
+              {aRoster.length > 0 && (
+                <span style={{ fontSize:12, color:"var(--grn)", background:"rgba(34,197,94,0.1)", padding:"4px 10px", borderRadius:6, border:"1px solid rgba(34,197,94,0.2)" }}>
+                  ✅ {awayTeam?.abbr}: {aRoster.filter(p => p.isPitcher).length} lanzadores + {aRoster.filter(p => !p.isPitcher).length} campo ({aRoster.length} total)
+                </span>
+              )}
+            </div>
+            <div className="roster-toggle">
+              <button onClick={() => setShowRosters(!showRosters)}>
+                {showRosters ? "▲ Ocultar Rosters" : "▼ Ver Rosters Completos (Lanzadores + Campo)"}
+              </button>
+            </div>
+            {showRosters && (
+              <>
+                {hRoster.length > 0 && <RosterPanel roster={hRoster} loading={hLoading} teamAbbr={homeTeam?.abbr} probablePitcher={hProbPitcher} side="home" />}
+                {aRoster.length > 0 && <RosterPanel roster={aRoster} loading={aLoading} teamAbbr={awayTeam?.abbr} probablePitcher={aProbPitcher} side="away" />}
+              </>
+            )}
+          </div>
+        )}
+
+        <div className="sec">
+          <div className="sec-t">Lanzadores</div>
+          <div className="card">
+            {(hProbPitcher || aProbPitcher) && (
+              <div className="probable-badge" style={{ marginBottom:12 }}>
+                🎯 Lanzadores probables detectados
+                {hProbPitcher && <> · <strong>{homeTeam?.abbr}: {hProbPitcher.fullName}</strong></>}
+                {aProbPitcher && <> · <strong>{awayTeam?.abbr}: {aProbPitcher.fullName}</strong></>}
+              </div>
+            )}
+            <div className="grid2">
+              <PitcherSelect label="Lanzador Local" roster={hRoster} selectedId={hPitcherId}
+                onChange={setHPitcherId} probablePitcherId={hProbPitcher?.id} teamAbbr={homeTeam?.abbr} />
+              <PitcherSelect label="Lanzador Visitante" roster={aRoster} selectedId={aPitcherId}
+                onChange={setAPitcherId} probablePitcherId={aProbPitcher?.id} teamAbbr={awayTeam?.abbr} />
+            </div>
+          </div>
+        </div>
+
+        {(module === "hits" || module === "hr") && (
+          <div className="sec">
+            <div className="sec-t">Bateador</div>
+            <div className="card">
+              <div className="toggle-row">
+                <button className={`tbtn ${batterSide === "home" ? "on" : ""}`}
+                  onClick={() => { setBatterSide("home"); setBatterId(null); }}>
+                  🏠 Local {homeTeam ? `(${homeTeam.abbr})` : ""}
+                </button>
+                <button className={`tbtn ${batterSide === "away" ? "on" : ""}`}
+                  onClick={() => { setBatterSide("away"); setBatterId(null); }}>
+                  ✈️ Visitante {awayTeam ? `(${awayTeam.abbr})` : ""}
+                </button>
+              </div>
+              <BatterSelect roster={bRoster} selectedId={batterId} onChange={setBatterId} />
+            </div>
+          </div>
+        )}
+
+        <div className="sec">
+          <div className="btns">
+            <button className="btn1" onClick={handleAnalyze} disabled={!canAnalyze || analyzing}>
+              {analyzing ? "⏳ Consultando MLB API..." : "🔍 Ver Predicción"}
+            </button>
+            <button className="btn2" onClick={handleClear}>🧹 Limpiar</button>
+            <button className="btn3" onClick={handleFullClear}>🗑️ Reiniciar</button>
+          </div>
+        </div>
+
+        {analyzing && <Spinner text="Consultando MLB Stats API... (puede tomar 5-10 segundos)" />}
+        {error && <div className="sec"><div className="err">❌ {error}</div></div>}
+
+        {prediction && (
+          <div className="sec">
+            <div className="sec-t">Resultado del Análisis</div>
+            <ResultCard prediction={prediction} module={module}
+              homeTeam={homeTeam} awayTeam={awayTeam}
+              batter={selectedBatter} pitcher={opponentPitcher}
+              date={date} statsSource={statsSource} />
+          </div>
+        )}
+
+        {/* ═══════════════════════════════════════════
+            ANÁLISIS COMPLETO DEL PARTIDO
+        ═══════════════════════════════════════════ */}
+        <div className="sec" style={{ borderTop:'2px solid var(--bdr)', paddingTop:24, marginTop:8 }}>
+          <div className="sec-t" style={{ fontSize:13, color:'var(--t1)', letterSpacing:0 }}>
+            🔬 Análisis Completo del Partido
+          </div>
+          <div className="card" style={{ marginBottom:12, background:'var(--bg3)', border:'1px solid #3b3d7a' }}>
+            <div style={{ fontSize:13, color:'var(--t2)', marginBottom:14, lineHeight:1.6 }}>
+              Con los equipos y lanzadores ya seleccionados arriba, este análisis automático procesa a <strong style={{ color:'var(--t1)' }}>todos los jugadores</strong> de ambos rosters y genera:
+              <br/>
+              <span style={{ color:'var(--acc)' }}>🏆 Ganador probable · 💥 Top jonroneros por equipo · ⚾ Ranking de bateadores por equipo</span>
+            </div>
+            <button
+              className="btn-analyze"
+              onClick={handleFullGameAnalysis}
+              disabled={!hTeamId || !aTeamId || hRoster.length === 0 || aRoster.length === 0 || gaLoading}
+            >
+              {gaLoading
+                ? `⏳ Analizando jugadores... ${gaProgress}%`
+                : "🔬 Generar Análisis Completo del Partido"}
+            </button>
+            {(!hTeamId || !aTeamId) && <div className="ga-note">Selecciona ambos equipos primero para activar este análisis</div>}
+            {hTeamId && aTeamId && hRoster.length === 0 && <div className="ga-note">Espera a que carguen los rosters...</div>}
+          </div>
+
+          {gaLoading && (
+            <div className="progress-wrap">
+              <div style={{ color:'var(--t2)', fontSize:13 }}>Consultando MLB Stats API para {hRoster.filter(p=>!p.isPitcher).length + aRoster.filter(p=>!p.isPitcher).length} bateadores...</div>
+              <div className="progress-bar-bg">
+                <div className="progress-bar-fill" style={{ width:`${gaProgress}%` }} />
+              </div>
+              <div style={{ color:'var(--t3)', fontSize:11 }}>Esto puede tomar 15-30 segundos según tu conexión</div>
+            </div>
+          )}
+
+          {gaError && <div className="err">❌ {gaError}</div>}
+
+          {gameAnalysis && (
+            <GameAnalysisResult
+              data={gameAnalysis}
+              homeTeam={homeTeam}
+              awayTeam={awayTeam}
+            />
+          )}
+        </div>
+
+        <div className="sec">
+          <div className="info">
+            <strong>ℹ️ Fuente de datos:</strong> La app usa la MLB Stats API oficial (la misma que mlb.com/stats).
+            Prioriza estadísticas de <strong>temporada {PREV_YEAR} completa</strong> cuando {CURRENT_YEAR} tiene menos de {MIN_SEASON_GAMES} juegos (temporada recién empezó).
+            <br/><br/>
+            <strong>🎯 Lanzadores:</strong> Si hay juego programado para la fecha seleccionada, el lanzador probable se detecta automáticamente con ⭐.
+            <br/><br/>
+            <strong>⚠️ Limitaciones:</strong> BABIP, clima, fatiga y presión no están incluidos. Analistas profesionales no superan 75% de acierto.
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>
