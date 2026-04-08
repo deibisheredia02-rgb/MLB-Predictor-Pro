@@ -142,7 +142,7 @@ const { useState, useEffect, useCallback } = React;
 const MLB_API = "https://statsapi.mlb.com/api/v1";
 const CURRENT_YEAR = new Date().getFullYear();
 const PREV_YEAR = CURRENT_YEAR - 1;
-const MIN_SEASON_GAMES = 20; // threshold to trust current season stats
+const MIN_SEASON_GAMES = 10; // threshold to trust current season stats (lowered for early 2026 season)
 
 // ============================================================
 // TEAMS DATA
@@ -229,24 +229,22 @@ async function fetchMLB(endpoint) {
 }
 
 async function fetchFullRoster(teamId) {
-  // Fetch ALL roster types in parallel and merge — ensures NO player is missing
+  // Fetch ONLY 2026 roster types — avoids showing traded players on their old team
+  // Stats fallback to 2025 is handled separately in fetchPlayerStats
   const season = CURRENT_YEAR;
-  const prevSeason = PREV_YEAR;
 
-  const [active, fullSeason, man40, prevActive, prevFull] = await Promise.all([
+  const [active, fullSeason, man40] = await Promise.all([
     fetchMLB(`/teams/${teamId}/roster?rosterType=active&season=${season}`),
     fetchMLB(`/teams/${teamId}/roster?rosterType=fullSeason&season=${season}`),
     fetchMLB(`/teams/${teamId}/roster?rosterType=40Man&season=${season}`),
-    fetchMLB(`/teams/${teamId}/roster?rosterType=active&season=${prevSeason}`),
-    fetchMLB(`/teams/${teamId}/roster?rosterType=fullSeason&season=${prevSeason}`),
   ]);
 
   // Merge all results, deduplicate by player ID
+  // Priority: active first (current roster), then fullSeason, then 40Man
   const seen = new Set();
   const merged = [];
 
-  // Priority order: active first (so active players appear first), then expand
-  for (const source of [active, fullSeason, man40, prevActive, prevFull]) {
+  for (const source of [active, fullSeason, man40]) {
     for (const player of (source?.roster || [])) {
       if (!seen.has(player.person.id)) {
         seen.add(player.person.id);
@@ -849,7 +847,7 @@ function GameAnalysisResult({ data, homeTeam, awayTeam }) {
         {awayResults.length === 0 && <div style={{ color:'var(--t3)', fontSize:12 }}>Sin datos disponibles</div>}
       </div>
 
-      <div className="warn">⚠️ Estadísticas basadas en MLB Stats API (mlb.com/stats). Temporada {PREV_YEAR} usada como referencia principal cuando {CURRENT_YEAR} tiene menos de {MIN_SEASON_GAMES} juegos. BABIP, clima y condiciones del estadio no están incluidos.</div>
+      <div className="warn">⚠️ Estadísticas basadas en MLB Stats API (mlb.com/stats). Usa stats de {CURRENT_YEAR} cuando el jugador tiene ≥{MIN_SEASON_GAMES} juegos; si no, usa {PREV_YEAR} completa. Rosters reflejan el equipo actual del jugador en {CURRENT_YEAR}. BABIP, clima y condiciones del estadio no están incluidos.</div>
     </div>
   );
 }
@@ -1190,7 +1188,7 @@ function App() {
         <div className="sec">
           <div className="info">
             <strong>ℹ️ Fuente de datos:</strong> La app usa la MLB Stats API oficial (la misma que mlb.com/stats).
-            Prioriza estadísticas de <strong>temporada {PREV_YEAR} completa</strong> cuando {CURRENT_YEAR} tiene menos de {MIN_SEASON_GAMES} juegos (temporada recién empezó).
+            Los rosters son <strong>exclusivamente de {CURRENT_YEAR}</strong> (jugadores en su equipo actual). Las estadísticas usan {CURRENT_YEAR} cuando hay ≥{MIN_SEASON_GAMES} juegos; si no, usa {PREV_YEAR} completa como referencia.
             <br/><br/>
             <strong>🎯 Lanzadores:</strong> Si hay juego programado para la fecha seleccionada, el lanzador probable se detecta automáticamente con ⭐.
             <br/><br/>
